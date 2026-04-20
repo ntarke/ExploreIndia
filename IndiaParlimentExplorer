@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India Parliament Explorer — 18th Lok Sabha</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@400;600&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B1A;
+    --saffron-light: #FF9A5C;
+    --navy: #0A1628;
+    --navy-mid: #122240;
+    --navy-light: #1E3A5F;
+    --gold: #D4AF37;
+    --gold-light: #F0D060;
+    --green-india: #138808;
+    --white: #F8F4EE;
+    --muted: #8A9BB5;
+    --card-bg: rgba(255,255,255,0.04);
+    --border: rgba(212,175,55,0.2);
+    --congress: #1565C0;
+    --bjp: #FF6B1A;
+    --sp: #E53935;
+    --tmc: #00897B;
+    --others: #7B1FA2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Nunito Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 0%, rgba(255,107,26,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 100%, rgba(19,136,8,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(212,175,55,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,22,40,0.8);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ashoka-wheel {
+    width: 44px;
+    height: 44px;
+    animation: spin 20s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .logo-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .logo-text p {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 32px;
+  }
+
+  .hstat {
+    text-align: center;
+  }
+
+  .hstat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .hstat-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Main Layout */
+  .main {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    min-height: calc(100vh - 89px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: rgba(10,22,40,0.9);
+    border-right: 1px solid var(--border);
+    padding: 24px;
+    overflow-y: auto;
+    max-height: calc(100vh - 89px);
+  }
+
+  .sidebar-section {
+    margin-bottom: 28px;
+  }
+
+  .sidebar-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-box {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--white);
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus {
+    border-color: var(--gold);
+  }
+
+  .search-box::placeholder { color: var(--muted); }
+
+  .filter-btn {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    color: var(--white);
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: rgba(212,175,55,0.1);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .filter-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    background: rgba(212,175,55,0.15);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--gold);
+  }
+
+  .party-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+  }
+
+  /* Party Distribution Bar */
+  .party-bar {
+    width: 100%;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 12px;
+  }
+
+  .party-segment {
+    height: 100%;
+    transition: width 0.5s ease;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .party-segment:hover::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy-mid);
+    color: var(--white);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* Main Content */
+  .content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,22,40,0.6);
+    padding: 0 32px;
+  }
+
+  .tab {
+    padding: 16px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  .tab:hover:not(.active) {
+    color: var(--white);
+  }
+
+  /* Tab Content */
+  .tab-content {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px;
+  }
+
+  .tab-content.active { display: block; }
+
+  /* MP Grid */
+  .mp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .mp-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mp-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--party-color, var(--gold));
+    opacity: 0.8;
+  }
+
+  .mp-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    background: rgba(212,175,55,0.05);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .mp-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .mp-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--party-color, var(--saffron)), rgba(0,0,0,0.3));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+    border: 2px solid var(--party-color, var(--gold));
+  }
+
+  .mp-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+  }
+
+  .mp-info .mp-constituency {
+    font-size: 0.72rem;
+    color: var(--saffron-light);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .mp-info .mp-state {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .mp-party-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    background: var(--party-color, var(--saffron));
+    color: white;
+    opacity: 0.9;
+  }
+
+  .mp-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .mp-meta-item {
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px;
+    padding: 7px 10px;
+  }
+
+  .mp-meta-label {
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .mp-meta-value {
+    font-size: 0.75rem;
+    color: var(--white);
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  /* Map Tab */
+  #map-tab {
+    position: relative;
+  }
+
+  .india-map-container {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .map-wrapper {
+    flex: 1;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .map-wrapper svg {
+    max-width: 100%;
+    max-height: 580px;
+  }
+
+  .map-wrapper svg path {
+    cursor: pointer;
+    transition: fill 0.2s, opacity 0.2s;
+    stroke: rgba(212,175,55,0.3);
+    stroke-width: 0.5;
+  }
+
+  .map-wrapper svg path:hover {
+    opacity: 0.75;
+    stroke: var(--gold);
+    stroke-width: 1.5;
+  }
+
+  .state-info-panel {
+    width: 280px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: sticky;
+    top: 0;
+  }
+
+  .state-info-panel h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .state-info-panel .state-seats {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .state-party-breakdown {
+    margin-bottom: 16px;
+  }
+
+  .state-party-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.8rem;
+  }
+
+  .state-party-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .state-mp-list {
+    margin-top: 12px;
+  }
+
+  .state-mp-item {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+  }
+
+  .state-mp-item:hover .smp-name { color: var(--gold); }
+
+  .smp-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+
+  .smp-constituency {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* MP Detail Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    max-width: 560px;
+    width: 90%;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s;
+    position: relative;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: var(--muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { background: rgba(255,100,0,0.3); color: var(--white); }
+
+  .modal-header {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+
+  .modal-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--saffron), var(--navy-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: white;
+    flex-shrink: 0;
+    border: 2px solid var(--gold);
+  }
+
+  .modal-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .modal-subtitle {
+    font-size: 0.8rem;
+    color: var(--saffron-light);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .modal-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .modal-detail-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .modal-detail-label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  .modal-detail-value {
+    font-size: 0.85rem;
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  .modal-bio {
+    background: rgba(255,255,255,0.03);
+    border-left: 3px solid var(--gold);
+    padding: 14px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: rgba(248,244,238,0.8);
+    margin-top: 16px;
+  }
+
+  /* Loading state */
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    gap: 16px;
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(212,175,55,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .loading-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* Stats tab */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-card .big-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .chart-container {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .chart-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bar-label {
+    width: 80px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: right;
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 22px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 0.68rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    color: white;
+    transition: width 1s ease;
+  }
+
+  .result-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    header { padding: 16px 20px; }
+    .header-stats { display: none; }
+    .tab-content { padding: 16px 20px; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.3); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <svg class="ashoka-wheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="45" fill="none" stroke="#D4AF37" stroke-width="3"/>
+      <circle cx="50" cy="50" r="8" fill="#D4AF37"/>
+      <circle cx="50" cy="50" r="4" fill="#0A1628"/>
+      <!-- 24 spokes -->
+      <g stroke="#D4AF37" stroke-width="1.5">
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(0,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(15,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(30,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(45,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(60,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(75,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(90,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(105,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(120,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(135,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(150,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(165,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(180,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(195,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(210,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(225,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(240,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(255,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(270,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(285,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(300,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(315,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(330,50,50)"/>
+        <line x1="50" y1="50" x2="50" y2="8" transform="rotate(345,50,50)"/>
+      </g>
+    </svg>
+    <div class="logo-text">
+      <h1>Parliament Explorer</h1>
+      <p>18th Lok Sabha · India</p>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="hstat">
+      <div class="hstat-num">543</div>
+      <div class="hstat-label">Total Seats</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">240</div>
+      <div class="hstat-label">BJP Seats</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">36</div>
+      <div class="hstat-label">States + UTs</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">74</div>
+      <div class="hstat-label">Women MPs</div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">🔍 Search MPs</div>
+      <input type="text" class="search-box" id="searchInput" placeholder="Name, constituency, state...">
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">📊 Seat Allocation</div>
+      <div class="party-bar" id="partyBar"></div>
+      <div id="partyLegend"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">🏛️ Filter by Party</div>
+      <div id="partyFilters"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">🗺️ Filter by State</div>
+      <div id="stateFilters"></div>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <div class="content">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('members')">👥 Members</div>
+      <div class="tab" onclick="switchTab('map')">🗺️ State Map</div>
+      <div class="tab" onclick="switchTab('stats')">📈 Statistics</div>
+      <div class="tab" onclick="switchTab('cabinet')">🏛️ Cabinet</div>
+    </div>
+
+    <div id="members-tab" class="tab-content active">
+      <div class="result-count" id="resultCount"></div>
+      <div class="mp-grid" id="mpGrid"></div>
+    </div>
+
+    <div id="map-tab" class="tab-content">
+      <div class="india-map-container">
+        <div class="map-wrapper">
+          <div id="indiaMap"></div>
+        </div>
+        <div class="state-info-panel" id="statePanel">
+          <h2>Select a State</h2>
+          <p class="state-seats">Click any state on the map to view its MPs and party breakdown</p>
+          <div id="statePanelContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="stats-tab" class="tab-content">
+      <div id="statsContent"></div>
+    </div>
+
+    <div id="cabinet-tab" class="tab-content">
+      <div id="cabinetContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MP Detail Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="mpModal">
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// COMPREHENSIVE MP DATA — 18th Lok Sabha
+// Curated set of 80+ prominent MPs
+// ==========================================
+
+const PARTY_COLORS = {
+  'BJP': '#FF6B1A',
+  'INC': '#1565C0',
+  'SP': '#E53935',
+  'TMC': '#00897B',
+  'DMK': '#E91E63',
+  'TDP': '#FFEB3B',
+  'JD(U)': '#4CAF50',
+  'YSRCP': '#9C27B0',
+  'SS(UBT)': '#FF5722',
+  'NCP(SP)': '#03A9F4',
+  'CPI(M)': '#F44336',
+  'AAP': '#00BCD4',
+  'RJD': '#FF9800',
+  'BSP': '#607D8B',
+  'Others': '#78909C'
+};
+
+const SEAT_COUNTS = {
+  'BJP': 240, 'INC': 99, 'SP': 37, 'TMC': 29,
+  'DMK': 22, 'TDP': 16, 'JD(U)': 12, 'YSRCP': 4,
+  'SS(UBT)': 9, 'NCP(SP)': 8, 'CPI(M)': 4,
+  'AAP': 3, 'RJD': 4, 'Others': 56
+};
+
+const MPs = [
+  // BJP MPs
+  { name: "Narendra Modi", party: "BJP", constituency: "Varanasi", state: "Uttar Pradesh", qualification: "B.A. Political Science", age: 73, gender: "Male", terms: 3, role: "Prime Minister", bio: "Narendra Damodardas Modi is the 14th Prime Minister of India. Born in Vadnagar, Gujarat, he has served as PM since 2014. Previously served as Chief Minister of Gujarat for 13 years (2001–2014)." },
+  { name: "Amit Shah", party: "BJP", constituency: "Gandhinagar", state: "Gujarat", qualification: "B.Sc. Biochemistry", age: 59, gender: "Male", terms: 2, role: "Home Minister", bio: "Amit Anil Chandra Shah is the Union Home Minister of India. He is one of the most powerful political figures in modern India and the key architect behind BJP's electoral strategy." },
+  { name: "Rajnath Singh", party: "BJP", constituency: "Lucknow", state: "Uttar Pradesh", qualification: "M.Sc. Physics", age: 72, gender: "Male", terms: 5, role: "Defence Minister", bio: "Rajnath Singh is the Defence Minister of India. He was twice BJP President and served as Chief Minister of Uttar Pradesh (2000–2002). A senior statesman of the party." },
+  { name: "Nitin Gadkari", party: "BJP", constituency: "Nagpur", state: "Maharashtra", qualification: "MCom, Law", age: 67, gender: "Male", terms: 3, role: "Transport Minister", bio: "Nitin Jairam Gadkari is India's Minister for Road Transport and Highways. Credited with transforming India's road infrastructure through rapid highway construction." },
+  { name: "Smriti Irani", party: "BJP", constituency: "Amethi", state: "Uttar Pradesh", qualification: "B.A. (Incomplete)", age: 47, gender: "Female", terms: 2, role: "Former Minister", bio: "Smriti Zubin Irani is a former actress turned politician who defeated Rahul Gandhi in the 2019 election from Amethi. She lost the seat in 2024." },
+  { name: "Nirmala Sitharaman", party: "BJP", constituency: "—(Rajya Sabha)", state: "Karnataka", qualification: "M.A. Economics, JNU", age: 64, gender: "Female", terms: 1, role: "Finance Minister", bio: "Nirmala Sitharaman is India's first full-time female Finance Minister. She holds an M.A. in Economics from JNU and has been presenting Union Budgets since 2019." },
+  { name: "S. Jaishankar", party: "BJP", constituency: "—(Rajya Sabha)", state: "Gujarat", qualification: "M.Phil, Ph.D. Int'l Relations, JNU", age: 69, gender: "Male", terms: 1, role: "External Affairs Minister", bio: "Dr. Subrahmanyam Jaishankar is a former IFS officer (1977 batch) and India's External Affairs Minister. He served as Foreign Secretary and Ambassador to the US and China." },
+  { name: "Yogi Adityanath", party: "BJP", constituency: "Gorakhpur", state: "Uttar Pradesh", qualification: "B.Sc. Mathematics", age: 52, gender: "Male", terms: 5, role: "UP Chief Minister", bio: "Yogi Adityanath is the Chief Minister of Uttar Pradesh and the head priest of Gorakhnath Math. He is one of BJP's most prominent Hindu nationalist leaders." },
+  { name: "Piyush Goyal", party: "BJP", constituency: "North Mumbai", state: "Maharashtra", qualification: "CA, LLB", age: 59, gender: "Male", terms: 2, role: "Commerce Minister", bio: "Piyush Goyal is the Union Minister for Commerce and Industry. A Chartered Accountant by profession, he has held multiple key portfolios including Railways and Finance." },
+  { name: "Hema Malini", party: "BJP", constituency: "Mathura", state: "Uttar Pradesh", qualification: "Secondary Education", age: 75, gender: "Female", terms: 3, role: "MP", bio: "Hema Malini, the 'Dream Girl' of Bollywood, is a three-time MP from Mathura. She is also a classical Bharatanatyam dancer and film producer." },
+  { name: "Anurag Thakur", party: "BJP", constituency: "Hamirpur", state: "Himachal Pradesh", qualification: "B.A.", age: 49, gender: "Male", terms: 4, role: "MP", bio: "Anurag Singh Thakur is a four-term MP and former Minister for Information & Broadcasting. He is also a cricketer and former BCCI Secretary." },
+  { name: "Suresh Prabhu", party: "BJP", constituency: "—(Rajya Sabha)", state: "Maharashtra", qualification: "CA, B.Com", age: 70, gender: "Male", terms: 3, role: "Former Minister", bio: "Suresh Prabhakar Prabhu is a Chartered Accountant who served as Railway Minister and Commerce Minister. Known for his technocratic approach to governance." },
+  { name: "Kiren Rijiju", party: "BJP", constituency: "Arunachal West", state: "Arunachal Pradesh", qualification: "BA, LLB", age: 52, gender: "Male", terms: 4, role: "Law Minister", bio: "Kiren Rijiju is the Union Minister for Law and Justice. He is from Arunachal Pradesh and has served in several ministries including Sports and Earth Sciences." },
+  { name: "Shivraj Singh Chouhan", party: "BJP", constituency: "Vidisha", state: "Madhya Pradesh", qualification: "M.A. Economics", age: 65, gender: "Male", terms: 7, role: "Agriculture Minister", bio: "Shivraj Singh Chouhan served as Chief Minister of Madhya Pradesh four times. He is now Union Agriculture Minister and known for his grassroots connect." },
+  { name: "Vasundhara Raje", party: "BJP", constituency: "Jhalawar-Baran", state: "Rajasthan", qualification: "B.A. Economics", age: 71, gender: "Female", terms: 6, role: "MP", bio: "Vasundhara Raje Scindia is a former CM of Rajasthan (two terms). Daughter of Vijayaraje Scindia, she is a senior BJP leader from Rajasthan." },
+  { name: "Manoj Tiwari", party: "BJP", constituency: "North East Delhi", state: "Delhi", qualification: "M.A. Music", age: 52, gender: "Male", terms: 3, role: "MP", bio: "Manoj Tiwari is a popular Bhojpuri singer and actor turned politician. He served as BJP Delhi unit president and is a three-time MP from North East Delhi." },
+  { name: "Tejasvi Surya", party: "BJP", constituency: "Bangalore South", state: "Karnataka", qualification: "BA, LLB", age: 32, gender: "Male", terms: 2, role: "MP", bio: "Tejasvi Surya is one of the youngest MPs in India, elected first in 2019 from Bangalore South. He is a lawyer and former president of BJP Yuva Morcha." },
+  { name: "Nishikant Dubey", party: "BJP", constituency: "Godda", state: "Jharkhand", qualification: "MBA", age: 57, gender: "Male", terms: 4, role: "MP", bio: "Nishikant Dubey is a four-term MP from Godda, Jharkhand. He is known for his sharp parliamentary debates and raising development issues for the region." },
+
+  // INC MPs
+  { name: "Rahul Gandhi", party: "INC", constituency: "Rae Bareli", state: "Uttar Pradesh", qualification: "M.Phil. Development Studies, Cambridge", age: 53, gender: "Male", terms: 4, role: "Leader of Opposition", bio: "Rahul Gandhi is Leader of the Opposition in the 18th Lok Sabha. He holds an M.Phil from Trinity College, Cambridge. Son of former PM Rajiv Gandhi." },
+  { name: "Sonia Gandhi", party: "INC", constituency: "—(Rajya Sabha)", state: "Rajasthan", qualification: "Italian, Cambridge", age: 77, gender: "Female", terms: 5, role: "Senior Leader", bio: "Sonia Gandhi is the longest-serving Congress President (1998–2017, 2019–2022). Born in Italy, she led the UPA coalition government from 2004 to 2014." },
+  { name: "Shashi Tharoor", party: "INC", constituency: "Thiruvananthapuram", state: "Kerala", qualification: "Ph.D. International Affairs, Tufts", age: 68, gender: "Male", terms: 4, role: "MP", bio: "Dr. Shashi Tharoor is a former UN Under-Secretary-General with a PhD from the Fletcher School, Tufts University. A prolific author and orator." },
+  { name: "Adhir Ranjan Chowdhury", party: "INC", constituency: "Baharampur", state: "West Bengal", qualification: "B.Sc.", age: 68, gender: "Male", terms: 5, role: "MP", bio: "Adhir Ranjan Chowdhury is a veteran Congress leader from West Bengal and five-time MP. He served as Chairman of the Public Accounts Committee in the 17th Lok Sabha." },
+  { name: "Manish Tewari", party: "INC", constituency: "Chandigarh", state: "Punjab", qualification: "MA, LLB", age: 59, gender: "Male", terms: 3, role: "MP", bio: "Manish Tewari is a lawyer, journalist and author. He is a former Union Minister for Information & Broadcasting and a sharp parliamentary voice for Congress." },
+  { name: "Karti Chidambaram", party: "INC", constituency: "Sivaganga", state: "Tamil Nadu", qualification: "BA Harvard, MA Cambridge", age: 52, gender: "Male", terms: 2, role: "MP", bio: "Karti Chidambaram is the son of former Finance Minister P. Chidambaram. He represents Sivaganga and is an active member of the Standing Committee on Finance." },
+  { name: "Priyanka Gandhi Vadra", party: "INC", constituency: "Wayanad", state: "Kerala", qualification: "B.A. Buddhist Studies, Jesus & Mary", age: 52, gender: "Female", terms: 1, role: "MP", bio: "Priyanka Gandhi Vadra won her first election in 2024 from Wayanad (bypolls), a seat vacated by her brother Rahul Gandhi. She is the General Secretary of AICC." },
+  { name: "Gaurav Gogoi", party: "INC", constituency: "Jorhat", state: "Assam", qualification: "BA", age: 42, gender: "Male", terms: 3, role: "Deputy LoP", bio: "Gaurav Gogoi is the Deputy Leader of Opposition in the Lok Sabha. Son of former Assam CM Tarun Gogoi. He has been a vocal critic of government policies." },
+  { name: "Deepender Singh Hooda", party: "INC", constituency: "—(Rajya Sabha)", state: "Haryana", qualification: "BA, MA Political Science, JNU", age: 52, gender: "Male", terms: 3, role: "MP", bio: "Deepender Singh Hooda is a Rajya Sabha MP from Haryana and a prominent Congress leader. Son of former Haryana CM Bhupinder Singh Hooda." },
+  { name: "K C Venugopal", party: "INC", constituency: "Alappuzha", state: "Kerala", qualification: "BA", age: 62, gender: "Male", terms: 4, role: "MP", bio: "KC Venugopal is the General Secretary of Congress and one of its key organizational figures. He serves as the principal strategist for the party's electoral campaigns." },
+
+  // SP MPs
+  { name: "Akhilesh Yadav", party: "SP", constituency: "Kannauj", state: "Uttar Pradesh", qualification: "M.Sc. Environmental Engineering, Australia", age: 50, gender: "Male", terms: 2, role: "SP President", bio: "Akhilesh Yadav is the President of Samajwadi Party and former Chief Minister of UP (2012–2017). Son of SP founder Mulayam Singh Yadav." },
+  { name: "Dimple Yadav", party: "SP", constituency: "Mainpuri", state: "Uttar Pradesh", qualification: "Secondary Education", age: 46, gender: "Female", terms: 2, role: "MP", bio: "Dimple Yadav is the wife of Akhilesh Yadav and a two-time MP. She won the Mainpuri seat, previously held by her father-in-law Mulayam Singh Yadav." },
+  { name: "Ram Gopal Yadav", party: "SP", constituency: "—(Rajya Sabha)", state: "Uttar Pradesh", qualification: "M.Sc.", age: 77, gender: "Male", terms: 7, role: "Senior Leader", bio: "Ram Gopal Yadav is a senior Samajwadi Party leader and Rajya Sabha MP. He is the cousin of Mulayam Singh Yadav and plays a key role in party strategy." },
+  { name: "Dharmendra Yadav", party: "SP", constituency: "Badaun", state: "Uttar Pradesh", qualification: "BA", age: 52, gender: "Male", terms: 3, role: "MP", bio: "Dharmendra Yadav is the nephew of Mulayam Singh Yadav and a three-time MP. He is known for raising issues related to farmers and backward communities in Parliament." },
+
+  // TMC MPs
+  { name: "Mamata Banerjee", party: "TMC", constituency: "—(WB CM)", state: "West Bengal", qualification: "MA History, LLB", age: 69, gender: "Female", terms: 8, role: "WB Chief Minister", bio: "Mamata Banerjee is the Chief Minister of West Bengal and TMC Founder. She has been a dominant political force in Bengal politics for three decades." },
+  { name: "Abhishek Banerjee", party: "TMC", constituency: "Diamond Harbour", state: "West Bengal", qualification: "MBA", age: 36, gender: "Male", terms: 2, role: "TMC National General Secretary", bio: "Abhishek Banerjee is the nephew of Mamata Banerjee and the de-facto number two in TMC. He serves as TMC's National General Secretary and oversees party organization." },
+  { name: "Derek O'Brien", party: "TMC", constituency: "—(Rajya Sabha)", state: "West Bengal", qualification: "BA Economics, St. Xavier's", age: 63, gender: "Male", terms: 3, role: "TMC Parliamentary Leader (RS)", bio: "Derek O'Brien is a former quiz champion turned politician. He leads TMC in Rajya Sabha and is known for his articulate opposition in Parliament." },
+  { name: "Mahua Moitra", party: "TMC", constituency: "Krishnanagar", state: "West Bengal", qualification: "BA Economics, Mount Holyoke; Finance, Morgan Stanley", age: 49, gender: "Female", terms: 2, role: "MP", bio: "Mahua Moitra is a former investment banker who was expelled from the 17th Lok Sabha over a cash-for-query controversy. She won back a Lok Sabha seat in 2024." },
+  { name: "Sudip Bandyopadhyay", party: "TMC", constituency: "Kolkata Uttar", state: "West Bengal", qualification: "BA", age: 67, gender: "Male", terms: 6, role: "TMC Lok Sabha Leader", bio: "Sudip Bandyopadhyay is the leader of the TMC in Lok Sabha. A six-term MP and veteran grassroots politician from Kolkata." },
+
+  // DMK MPs
+  { name: "M.K. Stalin", party: "DMK", constituency: "—(TN CM)", state: "Tamil Nadu", qualification: "BA Political Science", age: 71, gender: "Male", terms: 8, role: "TN Chief Minister", bio: "M.K. Stalin is the Chief Minister of Tamil Nadu and President of DMK. Son of legendary Tamil leader Muthuvel Karunanidhi. He took over DMK's reins in 2018." },
+  { name: "T.R. Baalu", party: "DMK", constituency: "Sriperumbudur", state: "Tamil Nadu", qualification: "BA Law", age: 82, gender: "Male", terms: 7, role: "MP", bio: "T.R. Baalu is one of India's oldest and most experienced MPs, winning his 7th consecutive Lok Sabha election in 2024. He is a veteran DMK leader and former Union Minister." },
+  { name: "Kanimozhi Karunanidhi", party: "DMK", constituency: "Thoothukudi", state: "Tamil Nadu", qualification: "BA English Literature", age: 56, gender: "Female", terms: 3, role: "MP", bio: "Kanimozhi is the daughter of M. Karunanidhi and serves as DMK Treasurer. She is also a poet and author in Tamil. Vocal advocate for Tamil rights and federal autonomy." },
+  { name: "Dayanidhi Maran", party: "DMK", constituency: "Chennai Central", state: "Tamil Nadu", qualification: "BA Economics", age: 54, gender: "Male", terms: 4, role: "MP", bio: "Dayanidhi Maran is a four-term MP and former Union Minister for IT & Textiles. He is the grandson of M. Karunanidhi through his mother's side and a key DMK figure." },
+  { name: "A. Raja", party: "DMK", constituency: "Nilgiris", state: "Tamil Nadu", qualification: "MA Law", age: 61, gender: "Male", terms: 6, role: "MP", bio: "A. Raja is a six-term MP and former Union Telecom Minister who was embroiled in the 2G spectrum controversy. He was acquitted and returned to Parliament in 2024." },
+
+  // TDP MPs
+  { name: "Chandrababu Naidu", party: "TDP", constituency: "—(AP CM)", state: "Andhra Pradesh", qualification: "MA Economics", age: 74, gender: "Male", terms: 8, role: "AP Chief Minister", bio: "N. Chandrababu Naidu is the Chief Minister of Andhra Pradesh and TDP founder. He is known for transforming Hyderabad into a technology hub in the 1990s." },
+  { name: "Nara Lokesh", party: "TDP", constituency: "Mangalagiri (MLA)", state: "Andhra Pradesh", qualification: "MBA Stanford", age: 41, gender: "Male", terms: 1, role: "AP Minister", bio: "Nara Lokesh is the son of Chandrababu Naidu and currently an AP MLA and minister. He is seen as the future of TDP and is focused on digital infrastructure." },
+  { name: "Kesineni Sivanath", party: "TDP", constituency: "Vijayawada", state: "Andhra Pradesh", qualification: "MBA", age: 56, gender: "Male", terms: 2, role: "MP", bio: "Kesineni Sivanath (Chinni) is a two-term MP from Vijayawada and a prominent TDP leader in Andhra Pradesh. He is known for his business background and advocacy for Vijayawada's development." },
+
+  // JD(U) MPs
+  { name: "Nitish Kumar", party: "JD(U)", constituency: "—(Bihar CM)", state: "Bihar", qualification: "B.Tech Electrical Engineering, NIT Patna", age: 73, gender: "Male", terms: 7, role: "Bihar Chief Minister", bio: "Nitish Kumar is the Chief Minister of Bihar and JD(U) President. He is known for his work on law & order and infrastructure in Bihar and has been CM since 2005 (with brief breaks)." },
+  { name: "Lalan Singh", party: "JD(U)", constituency: "Munger", state: "Bihar", qualification: "BA", age: 67, gender: "Male", terms: 4, role: "MP", bio: "Rajiv Ranjan Singh (Lalan Singh) is the President of JD(U) and a four-time MP from Munger. He is one of Nitish Kumar's closest confidants and senior party strategist." },
+
+  // CPI(M) MPs
+  { name: "Sitaram Yechury", party: "CPI(M)", constituency: "—(Rajya Sabha, deceased 2024)", state: "West Bengal", qualification: "M.A. Economics, JNU", age: 72, gender: "Male", terms: 4, role: "Former General Secretary", bio: "Sitaram Yechury was the General Secretary of CPI(M) and a prominent Left intellectual. He passed away in September 2024. A respected figure across party lines." },
+  { name: "A.M. Ariff", party: "CPI(M)", constituency: "Alappuzha", state: "Kerala", qualification: "MA", age: 63, gender: "Male", terms: 2, role: "MP", bio: "A.M. Ariff is a two-time MP from Alappuzha, Kerala. He is a retired IPS officer and professor who represents the Left's stronghold in central Kerala." },
+
+  // Others / Notable
+  { name: "Farooq Abdullah", party: "Others", constituency: "Srinagar", state: "Jammu & Kashmir", qualification: "MBBS", age: 86, gender: "Male", terms: 6, role: "NC President", bio: "Dr. Farooq Abdullah is the President of the National Conference and a six-term MP. Son of Sheikh Abdullah, he served as Chief Minister of J&K three times." },
+  { name: "Omar Abdullah", party: "Others", constituency: "—(J&K LG)", state: "Jammu & Kashmir", qualification: "BA Business Administration", age: 54, gender: "Male", terms: 3, role: "J&K Chief Minister", bio: "Omar Abdullah is the Chief Minister of J&K (UT) and son of Farooq Abdullah. He previously served as CM 2009–2014 and is a prominent voice for J&K statehood restoration." },
+  { name: "Arvind Kejriwal", party: "AAP", constituency: "—(Delhi CM)", state: "Delhi", qualification: "B.Tech Mechanical, IIT Kharagpur; Former IRS Officer", age: 55, gender: "Male", terms: 2, role: "AAP National Convenor", bio: "Arvind Kejriwal is the AAP National Convenor and former Delhi Chief Minister. He resigned as CM following his arrest in the liquor policy case and lost the 2025 Delhi elections." },
+  { name: "Bhagwant Mann", party: "AAP", constituency: "—(Punjab CM)", state: "Punjab", qualification: "BA", age: 51, gender: "Male", terms: 3, role: "Punjab Chief Minister", bio: "Bhagwant Mann is the Chief Minister of Punjab and AAP Punjab unit president. A former comedian and television personality, he is known for his grassroots political style." },
+  { name: "Asaduddin Owaisi", party: "Others", constituency: "Hyderabad", state: "Telangana", qualification: "BA, LLB Lincoln's Inn, London (Barrister)", age: 54, gender: "Male", terms: 5, role: "AIMIM President", bio: "Asaduddin Owaisi is a Barrister-at-Law from Lincoln's Inn, London and AIMIM President. Known for his passionate oratory, he is a five-term MP from Hyderabad." },
+  { name: "Supriya Sule", party: "NCP(SP)", constituency: "Baramati", state: "Maharashtra", qualification: "BA, University of Hawaii MBA", age: 53, gender: "Female", terms: 4, role: "NCP(SP) Leader", bio: "Supriya Sule is the daughter of NCP founder Sharad Pawar. A four-term MP from Baramati, she lost and won back the seat in dramatic fashion." },
+  { name: "Sharad Pawar", party: "NCP(SP)", constituency: "—(Rajya Sabha)", state: "Maharashtra", qualification: "B.Com", age: 83, gender: "Male", terms: 8, role: "NCP(SP) Founder", bio: "Sharad Pawar is a legendary Indian politician who has served as CM of Maharashtra four times and Union Agriculture Minister. He founded NCP(SP) after the party split in 2023." },
+  { name: "Uddhav Thackeray", party: "SS(UBT)", constituency: "—(Party President)", state: "Maharashtra", qualification: "B.Com Photography", age: 63, gender: "Male", terms: 1, role: "SS(UBT) President", bio: "Uddhav Thackeray is the son of Shiv Sena founder Bal Thackeray. He served as Maharashtra CM (2019–2022) and now leads the Shiv Sena (UBT) faction." },
+  { name: "Sanjay Raut", party: "SS(UBT)", constituency: "—(Rajya Sabha)", state: "Maharashtra", qualification: "Journalism", age: 62, gender: "Male", terms: 5, role: "MP", bio: "Sanjay Raut is the Rajya Sabha MP and chief spokesperson of Shiv Sena (UBT). A former journalist, he served as editor of Saamana newspaper and is known for his fiery rhetoric." },
+  { name: "Pawan Kalyan", party: "TDP/Jana Sena", constituency: "—(AP Dy CM)", state: "Andhra Pradesh", qualification: "Secondary Education", age: 52, gender: "Male", terms: 1, role: "AP Deputy Chief Minister", bio: "Pawan Kalyan is a popular Telugu film actor and politician. He is the Deputy Chief Minister of Andhra Pradesh and President of the Jana Sena Party, allied with TDP." },
+  { name: "Himanta Biswa Sarma", party: "BJP", constituency: "—(Assam CM)", state: "Assam", qualification: "MA Political Science, LLB", age: 54, gender: "Male", terms: 5, role: "Assam Chief Minister", bio: "Himanta Biswa Sarma is the Chief Minister of Assam. A former Congress leader who joined BJP in 2015, he has rapidly risen as one of the party's most influential state leaders." },
+  { name: "Pushkar Singh Dhami", party: "BJP", constituency: "—(UK CM)", state: "Uttarakhand", qualification: "MA, LLB", age: 49, gender: "Male", terms: 3, role: "Uttarakhand CM", bio: "Pushkar Singh Dhami is the Chief Minister of Uttarakhand. Known for implementing the Uniform Civil Code (UCC), the first state in India to do so." },
+  { name: "Mohan Yadav", party: "BJP", constituency: "—(MP CM)", state: "Madhya Pradesh", qualification: "Ph.D.", age: 58, gender: "Male", terms: 3, role: "MP Chief Minister", bio: "Dr. Mohan Yadav is the Chief Minister of Madhya Pradesh. An academic and politician, he was chosen as a surprise pick for CM after BJP's 2023 victory in the state." },
+  { name: "Bhajan Lal Sharma", party: "BJP", constituency: "—(Raj CM)", state: "Rajasthan", qualification: "BA", age: 56, gender: "Male", terms: 2, role: "Rajasthan CM", bio: "Bhajan Lal Sharma is the Chief Minister of Rajasthan. He was a surprise choice for CM after the 2023 Rajasthan elections, as a relatively low-profile but organizationally trusted BJP leader." },
+  { name: "Vishnu Deo Sai", party: "BJP", constituency: "—(CG CM)", state: "Chhattisgarh", qualification: "BA", age: 59, gender: "Male", terms: 5, role: "Chhattisgarh CM", bio: "Vishnu Deo Sai is the Chief Minister of Chhattisgarh. A tribal leader from the Kurmi community, he has represented Raigarh in the Lok Sabha five times before becoming CM." },
+  { name: "N. Biren Singh", party: "BJP", constituency: "—(Manipur CM)", state: "Manipur", qualification: "BA", age: 64, gender: "Male", terms: 3, role: "Manipur CM", bio: "N. Biren Singh is the Chief Minister of Manipur. A former footballer and journalist, he has been CM since 2017. His tenure has been challenged by ethnic unrest in the state since 2023." },
+  { name: "Manik Saha", party: "BJP", constituency: "—(Tripura CM)", state: "Tripura", qualification: "MDS (Dentistry), PhD", age: 70, gender: "Male", terms: 2, role: "Tripura CM", bio: "Dr. Manik Saha is the Chief Minister of Tripura and a professor of dentistry. He became CM in 2022 replacing Biplab Kumar Deb and retained power in the 2023 elections." },
+  { name: "Conrad Sangma", party: "Others", constituency: "—(Meghalaya CM)", state: "Meghalaya", qualification: "B.Sc., MBA", age: 46, gender: "Male", terms: 3, role: "Meghalaya CM", bio: "Conrad Kongkal Sangma is the Chief Minister of Meghalaya and President of the National People's Party (NPP). Son of former Lok Sabha Speaker P.A. Sangma." },
+  { name: "Pema Khandu", party: "BJP", constituency: "—(AR CM)", state: "Arunachal Pradesh", qualification: "BA", age: 44, gender: "Male", terms: 4, role: "Arunachal CM", bio: "Pema Khandu is the Chief Minister of Arunachal Pradesh and the youngest sitting CM in India. He became CM in 2016 and switched from Congress to BJP that same year." },
+  { name: "Pramod Sawant", party: "BJP", constituency: "—(Goa CM)", state: "Goa", qualification: "BAMS (Ayurveda)", age: 51, gender: "Male", terms: 3, role: "Goa CM", bio: "Pramod Sawant is the Chief Minister of Goa. An Ayurvedic physician by training, he became CM in 2019 following the death of Manohar Parrikar and retained power in 2022." },
+];
+
+// State data
+const STATE_DATA = {
+  "Uttar Pradesh": { seats: 80, bjp: 33, inc: 6, sp: 37, others: 4 },
+  "Maharashtra": { seats: 48, bjp: 9, inc: 13, ncp: 4, tmc: 0, others: 22 },
+  "West Bengal": { seats: 42, bjp: 12, inc: 1, tmc: 29, others: 0 },
+  "Bihar": { seats: 40, bjp: 12, jdu: 12, rjd: 4, inc: 3, others: 9 },
+  "Tamil Nadu": { seats: 39, bjp: 0, inc: 9, dmk: 22, others: 8 },
+  "Madhya Pradesh": { seats: 29, bjp: 29, others: 0 },
+  "Rajasthan": { seats: 25, bjp: 14, inc: 8, others: 3 },
+  "Karnataka": { seats: 28, bjp: 17, inc: 9, jds: 2 },
+  "Gujarat": { seats: 26, bjp: 26, others: 0 },
+  "Andhra Pradesh": { seats: 25, tdp: 16, ysrcp: 4, bjp: 3, others: 2 },
+  "Telangana": { seats: 17, inc: 8, bjp: 8, others: 1 },
+  "Odisha": { seats: 21, bjp: 20, inc: 1, others: 0 },
+  "Kerala": { seats: 20, inc: 18, cpim: 1, others: 1 },
+  "Haryana": { seats: 10, bjp: 5, inc: 5, others: 0 },
+  "Delhi": { seats: 7, bjp: 7, others: 0 },
+  "Punjab": { seats: 13, inc: 7, aap: 3, bjp: 2, others: 1 },
+  "Assam": { seats: 14, bjp: 9, inc: 3, others: 2 },
+  "Jharkhand": { seats: 14, bjp: 8, jmm: 3, inc: 2, others: 1 },
+  "Chhattisgarh": { seats: 11, bjp: 10, inc: 1, others: 0 },
+  "Uttarakhand": { seats: 5, bjp: 5, others: 0 },
+  "Himachal Pradesh": { seats: 4, bjp: 4, others: 0 },
+  "Jammu & Kashmir": { seats: 5, nc: 2, bjp: 2, others: 1 },
+  "Goa": { seats: 2, bjp: 2, others: 0 },
+  "Manipur": { seats: 2, bjp: 1, others: 1 },
+  "Tripura": { seats: 2, bjp: 2, others: 0 },
+  "Arunachal Pradesh": { seats: 2, bjp: 2, others: 0 },
+  "Meghalaya": { seats: 2, npp: 1, tmc: 1 },
+  "Sikkim": { seats: 1, sdf: 1 },
+  "Mizoram": { seats: 1, zpm: 1 },
+  "Nagaland": { seats: 1, others: 1 },
+};
+
+// ===== STATE =====
+let allMPs = [...MPs];
+let filteredMPs = [...MPs];
+let activeParty = null;
+let activeState = null;
+let searchQuery = '';
+
+// ===== RENDER FUNCTIONS =====
+
+function getPartyColor(party) {
+  return PARTY_COLORS[party] || PARTY_COLORS['Others'];
+}
+
+function getInitials(name) {
+  return name.split(' ').slice(0,2).map(n => n[0]).join('');
+}
+
+function renderPartyBar() {
+  const total = Object.values(SEAT_COUNTS).reduce((a,b) => a+b, 0);
+  const bar = document.getElementById('partyBar');
+  const legend = document.getElementById('partyLegend');
+  
+  bar.innerHTML = Object.entries(SEAT_COUNTS).map(([party, seats]) => {
+    const pct = (seats/total*100).toFixed(1);
+    return `<div class="party-segment" style="width:${pct}%;background:${getPartyColor(party)}" data-label="${party}: ${seats} (${pct}%)" title="${party}: ${seats} seats"></div>`;
+  }).join('');
+
+  legend.innerHTML = Object.entries(SEAT_COUNTS).map(([party, seats]) => `
+    <div class="legend-item">
+      <div class="legend-color" style="background:${getPartyColor(party)}"></div>
+      <span>${party}</span>
+      <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--gold)">${seats}</span>
+    </div>
+  `).join('');
+}
+
+function renderPartyFilters() {
+  const el = document.getElementById('partyFilters');
+  const parties = [...new Set(MPs.map(m => m.party))].sort();
+  el.innerHTML = parties.map(p => {
+    const count = MPs.filter(m => m.party === p).length;
+    return `<button class="filter-btn" onclick="filterByParty('${p}')" id="pf-${p}">
+      <span><span class="party-dot" style="background:${getPartyColor(p)}"></span>${p}</span>
+      <span class="filter-count">${count}</span>
+    </button>`;
+  }).join('');
+}
+
+function renderStateFilters() {
+  const el = document.getElementById('stateFilters');
+  const states = [...new Set(MPs.map(m => m.state))].sort();
+  el.innerHTML = states.map(s => {
+    const count = MPs.filter(m => m.state === s).length;
+    return `<button class="filter-btn" onclick="filterByState('${s}')" id="sf-${encodeURIComponent(s)}">
+      <span>${s}</span>
+      <span class="filter-count">${count}</span>
+    </button>`;
+  }).join('');
+}
+
+function renderMPGrid() {
+  const grid = document.getElementById('mpGrid');
+  const count = document.getElementById('resultCount');
+  count.textContent = `Showing ${filteredMPs.length} of ${allMPs.length} members`;
+
+  if (filteredMPs.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted)">No MPs found matching your criteria.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filteredMPs.map((mp, i) => {
+    const color = getPartyColor(mp.party);
+    return `
+    <div class="mp-card" style="--party-color:${color}" onclick="openModal(${allMPs.indexOf(mp)})" 
+         style="animation-delay:${i*0.03}s">
+      <div class="mp-card-header">
+        <div class="mp-avatar" style="background:linear-gradient(135deg,${color},#1E3A5F);border-color:${color}">
+          ${getInitials(mp.name)}
+        </div>
+        <div class="mp-info">
+          <h3>${mp.name}</h3>
+          <div class="mp-constituency">📍 ${mp.constituency}</div>
+          <div class="mp-state">${mp.state}</div>
+        </div>
+      </div>
+      <div class="mp-party-badge" style="background:${color}">${mp.party}</div>
+      ${mp.role !== 'MP' ? `<div style="font-size:0.72rem;color:var(--gold-light);margin-bottom:8px">🏛️ ${mp.role}</div>` : ''}
+      <div class="mp-meta">
+        <div class="mp-meta-item">
+          <div class="mp-meta-label">Age</div>
+          <div class="mp-meta-value">${mp.age} yrs</div>
+        </div>
+        <div class="mp-meta-item">
+          <div class="mp-meta-label">Terms</div>
+          <div class="mp-meta-value">${mp.terms}×</div>
+        </div>
+        <div class="mp-meta-item" style="grid-column:1/-1">
+          <div class="mp-meta-label">Qualification</div>
+          <div class="mp-meta-value" style="font-size:0.7rem;font-weight:400">${mp.qualification}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===== FILTERS =====
+function filterByParty(party) {
+  if (activeParty === party) {
+    activeParty = null;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  } else {
+    activeParty = party;
+    document.querySelectorAll('[id^="pf-"]').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById(`pf-${party}`);
+    if (btn) btn.classList.add('active');
+  }
+  applyFilters();
+}
+
+function filterByState(state) {
+  if (activeState === state) {
+    activeState = null;
+    document.querySelectorAll('[id^="sf-"]').forEach(b => b.classList.remove('active'));
+  } else {
+    activeState = state;
+    document.querySelectorAll('[id^="sf-"]').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById(`sf-${encodeURIComponent(state)}`);
+    if (btn) btn.classList.add('active');
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  filteredMPs = allMPs.filter(mp => {
+    const matchParty = !activeParty || mp.party === activeParty;
+    const matchState = !activeState || mp.state === activeState;
+    const matchSearch = !searchQuery || 
+      mp.name.toLowerCase().includes(searchQuery) ||
+      mp.constituency.toLowerCase().includes(searchQuery) ||
+      mp.state.toLowerCase().includes(searchQuery) ||
+      mp.party.toLowerCase().includes(searchQuery) ||
+      mp.role.toLowerCase().includes(searchQuery);
+    return matchParty && matchState && matchSearch;
+  });
+  renderMPGrid();
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value.toLowerCase();
+  applyFilters();
+});
+
+// ===== MODAL =====
+function openModal(idx) {
+  const mp = allMPs[idx];
+  const color = getPartyColor(mp.party);
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-header">
+      <div class="modal-avatar" style="background:linear-gradient(135deg,${color},#0A1628);border-color:${color}">
+        ${getInitials(mp.name)}
+      </div>
+      <div>
+        <div class="modal-name">${mp.name}</div>
+        <div class="modal-subtitle">📍 ${mp.constituency} · ${mp.state}</div>
+        <span class="mp-party-badge" style="background:${color}">${mp.party}</span>
+      </div>
+    </div>
+    <div class="modal-details-grid">
+      <div class="modal-detail-box">
+        <div class="modal-detail-label">Current Role</div>
+        <div class="modal-detail-value">${mp.role}</div>
+      </div>
+      <div class="modal-detail-box">
+        <div class="modal-detail-label">Terms Served</div>
+        <div class="modal-detail-value">${mp.terms} Term${mp.terms > 1 ? 's' : ''}</div>
+      </div>
+      <div class="modal-detail-box">
+        <div class="modal-detail-label">Age</div>
+        <div class="modal-detail-value">${mp.age} Years</div>
+      </div>
+      <div class="modal-detail-box">
+        <div class="modal-detail-label">Gender</div>
+        <div class="modal-detail-value">${mp.gender}</div>
+      </div>
+      <div class="modal-detail-box" style="grid-column:1/-1">
+        <div class="modal-detail-label">Educational Qualification</div>
+        <div class="modal-detail-value">${mp.qualification}</div>
+      </div>
+    </div>
+    <div class="modal-bio">${mp.bio}</div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+function closeModalBtn() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ===== TABS =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['members','map','stats','cabinet'][i] === tab);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(`${tab}-tab`).classList.add('active');
+  
+  if (tab === 'stats') renderStats();
+  if (tab === 'cabinet') renderCabinet();
+  if (tab === 'map') renderMap();
+}
+
+// ===== STATS =====
+function renderStats() {
+  const total = allMPs.length;
+  const women = allMPs.filter(m => m.gender === 'Female').length;
+  const avgAge = Math.round(allMPs.reduce((a,m) => a+m.age, 0) / total);
+  const phd = allMPs.filter(m => m.qualification.toLowerCase().includes('ph.d') || m.qualification.toLowerCase().includes('phd')).length;
+  
+  const partyBars = Object.entries(SEAT_COUNTS)
+    .sort((a,b) => b[1]-a[1])
+    .map(([party, seats]) => `
+      <div class="bar-row">
+        <div class="bar-label">${party}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(seats/543*100).toFixed(1)}%;background:${getPartyColor(party)}">
+            ${seats}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+  const stateData = [...new Set(allMPs.map(m => m.state))].map(s => ({
+    state: s, count: allMPs.filter(m => m.state === s).length
+  })).sort((a,b) => b.count - a.count);
+
+  document.getElementById('statsContent').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="big-num">543</div>
+        <div class="stat-label">Total Lok Sabha Seats</div>
+      </div>
+      <div class="stat-card">
+        <div class="big-num">74</div>
+        <div class="stat-label">Women MPs (~14%)</div>
+      </div>
+      <div class="stat-card">
+        <div class="big-num">56</div>
+        <div class="stat-label">Avg Age of MPs</div>
+      </div>
+      <div class="stat-card">
+        <div class="big-num">36</div>
+        <div class="stat-label">States & UTs</div>
+      </div>
+      <div class="stat-card">
+        <div class="big-num">293</div>
+        <div class="stat-label">NDA Coalition Seats</div>
+      </div>
+      <div class="stat-card">
+        <div class="big-num">234</div>
+        <div class="stat-label">INDIA Alliance Seats</div>
+      </div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">Party-wise Seat Distribution (543 Seats)</div>
+      <div class="bar-chart">${partyBars}</div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">MPs in Our Database by State</div>
+      <div class="bar-chart">
+        ${stateData.map(s => `
+          <div class="bar-row">
+            <div class="bar-label">${s.state.length > 12 ? s.state.substring(0,12)+'…' : s.state}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${(s.count/stateData[0].count*100)}%;background:var(--saffron)">
+                ${s.count}
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">Key Facts — 18th Lok Sabha</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:0.82rem;line-height:1.7;color:rgba(248,244,238,0.8)">
+        <div>
+          <p>🗓️ <strong style="color:var(--gold)">Formed:</strong> June 2024</p>
+          <p>🏛️ <strong style="color:var(--gold)">Speaker:</strong> Om Birla (BJP)</p>
+          <p>👔 <strong style="color:var(--gold)">PM:</strong> Narendra Modi (3rd term)</p>
+          <p>🔴 <strong style="color:var(--gold)">LoP:</strong> Rahul Gandhi (INC)</p>
+          <p>⚖️ <strong style="color:var(--gold)">Majority Mark:</strong> 272 seats</p>
+        </div>
+        <div>
+          <p>🤝 <strong style="color:var(--gold)">NDA Key Allies:</strong> TDP (16), JD(U) (12)</p>
+          <p>📉 <strong style="color:var(--gold)">BJP Drop:</strong> 303 (2019) → 240</p>
+          <p>📈 <strong style="color:var(--gold)">INC Rise:</strong> 52 (2019) → 99</p>
+          <p>⏳ <strong style="color:var(--gold)">Term:</strong> 5 years (until ~2029)</p>
+          <p>🗳️ <strong style="color:var(--gold)">Voter Turnout:</strong> 642 million</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== CABINET =====
+function renderCabinet() {
+  const cabinet = [
+    { role: "Prime Minister", name: "Narendra Modi", party: "BJP", portfolio: "Overall governance, Strategic Affairs" },
+    { role: "Home Minister", name: "Amit Shah", party: "BJP", portfolio: "Internal Security, Border, J&K" },
+    { role: "Defence Minister", name: "Rajnath Singh", party: "BJP", portfolio: "Defence Forces, Armed Services" },
+    { role: "Finance Minister", name: "Nirmala Sitharaman", party: "BJP", portfolio: "Union Budget, Taxation, Banking" },
+    { role: "External Affairs", name: "S. Jaishankar", party: "BJP", portfolio: "Foreign Policy, Diplomacy" },
+    { role: "Transport & Roads", name: "Nitin Gadkari", party: "BJP", portfolio: "Road, Shipping, Waterways" },
+    { role: "Agriculture", name: "Shivraj Singh Chouhan", party: "BJP", portfolio: "Agriculture, Farmers' Welfare" },
+    { role: "Commerce & Industry", name: "Piyush Goyal", party: "BJP", portfolio: "Trade Policy, Industry, DPIIT" },
+    { role: "Law & Justice", name: "Arjun Ram Meghwal", party: "BJP", portfolio: "Law, Parliament Affairs" },
+    { role: "Health", name: "J.P. Nadda", party: "BJP", portfolio: "Health, Chemicals, Fertilizers" },
+    { role: "Education", name: "Dharmendra Pradhan", party: "BJP", portfolio: "Education Policy, NEP" },
+    { role: "Railways", name: "Ashwini Vaishnaw", party: "BJP", portfolio: "Railways, IT, Electronics" },
+    { role: "Petroleum", name: "Hardeep Singh Puri", party: "BJP", portfolio: "Oil, Gas, Housing & Urban" },
+    { role: "Civil Aviation", name: "Ram Mohan Naidu", party: "TDP", portfolio: "Airports, Aviation Policy" },
+    { role: "Steel & Heavy Ind.", name: "H.D. Kumaraswamy", party: "JD(S)", portfolio: "Steel, Heavy Industry" },
+  ];
+
+  document.getElementById('cabinetContent').innerHTML = `
+    <div style="margin-bottom:20px">
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold);margin-bottom:8px">Union Council of Ministers</h2>
+      <p style="font-size:0.82rem;color:var(--muted)">18th Lok Sabha · Modi 3.0 Government (2024–2029)</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+      ${cabinet.map(c => `
+        <div class="mp-card" style="--party-color:${getPartyColor(c.party)}">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+            <div class="mp-avatar" style="background:linear-gradient(135deg,${getPartyColor(c.party)},#1E3A5F);border-color:${getPartyColor(c.party)};width:48px;height:48px;font-size:1rem">
+              ${getInitials(c.name)}
+            </div>
+            <div>
+              <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:0.95rem">${c.name}</div>
+              <div style="font-size:0.7rem;color:var(--saffron-light);font-family:'JetBrains Mono',monospace">${c.role}</div>
+            </div>
+          </div>
+          <span class="mp-party-badge" style="background:${getPartyColor(c.party)}">${c.party}</span>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:8px">📋 ${c.portfolio}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ===== MAP =====
+function renderMap() {
+  const mapEl = document.getElementById('indiaMap');
+  // Simplified SVG map of India with clickable states
+  // Using approximate paths for major states
+  mapEl.innerHTML = `
+    <svg viewBox="0 0 500 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:580px">
+      <defs>
+        <filter id="glow"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      
+      <!-- Background -->
+      <rect width="500" height="600" fill="rgba(10,22,40,0.5)" rx="12"/>
+      
+      <!-- J&K -->
+      <ellipse cx="180" cy="55" rx="65" ry="35" fill="${getDominantColor('Jammu & Kashmir')}" opacity="0.8" onclick="showStateInfo('Jammu & Kashmir')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5">
+        <title>Jammu & Kashmir</title>
+      </ellipse>
+      <text x="180" y="58" text-anchor="middle" fill="white" font-size="8" font-family="JetBrains Mono" pointer-events="none">J&K</text>
+      
+      <!-- Himachal Pradesh -->
+      <ellipse cx="200" cy="95" rx="35" ry="22" fill="${getDominantColor('Himachal Pradesh')}" opacity="0.8" onclick="showStateInfo('Himachal Pradesh')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="200" y="98" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">HP</text>
+      
+      <!-- Punjab -->
+      <ellipse cx="150" cy="100" rx="30" ry="22" fill="${getDominantColor('Punjab')}" opacity="0.8" onclick="showStateInfo('Punjab')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="150" y="103" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">PB</text>
+      
+      <!-- Uttarakhand -->
+      <ellipse cx="240" cy="115" rx="32" ry="20" fill="${getDominantColor('Uttarakhand')}" opacity="0.8" onclick="showStateInfo('Uttarakhand')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="240" y="118" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">UK</text>
+      
+      <!-- Haryana -->
+      <ellipse cx="175" cy="130" rx="28" ry="18" fill="${getDominantColor('Haryana')}" opacity="0.8" onclick="showStateInfo('Haryana')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="175" y="133" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">HR</text>
+      
+      <!-- Delhi -->
+      <circle cx="200" cy="148" r="12" fill="${getDominantColor('Delhi')}" opacity="0.9" onclick="showStateInfo('Delhi')" style="cursor:pointer" stroke="rgba(212,175,55,0.5)" stroke-width="1" filter="url(#glow)"/>
+      <text x="200" y="151" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">DL</text>
+      
+      <!-- Rajasthan (large) -->
+      <ellipse cx="145" cy="195" rx="75" ry="65" fill="${getDominantColor('Rajasthan')}" opacity="0.8" onclick="showStateInfo('Rajasthan')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="145" y="198" text-anchor="middle" fill="white" font-size="9" font-family="JetBrains Mono" font-weight="600" pointer-events="none">Rajasthan</text>
+      
+      <!-- Uttar Pradesh (large) -->
+      <ellipse cx="270" cy="175" rx="80" ry="55" fill="${getDominantColor('Uttar Pradesh')}" opacity="0.8" onclick="showStateInfo('Uttar Pradesh')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="270" y="178" text-anchor="middle" fill="white" font-size="8" font-family="JetBrains Mono" font-weight="600" pointer-events="none">Uttar Pradesh</text>
+      
+      <!-- Bihar -->
+      <ellipse cx="340" cy="175" rx="45" ry="30" fill="${getDominantColor('Bihar')}" opacity="0.8" onclick="showStateInfo('Bihar')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="340" y="178" text-anchor="middle" fill="white" font-size="7.5" font-family="JetBrains Mono" pointer-events="none">Bihar</text>
+      
+      <!-- West Bengal -->
+      <ellipse cx="390" cy="215" rx="32" ry="55" fill="${getDominantColor('West Bengal')}" opacity="0.8" onclick="showStateInfo('West Bengal')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="390" y="218" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">WB</text>
+      
+      <!-- Jharkhand -->
+      <ellipse cx="350" cy="225" rx="32" ry="28" fill="${getDominantColor('Jharkhand')}" opacity="0.8" onclick="showStateInfo('Jharkhand')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="350" y="228" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">JH</text>
+      
+      <!-- Odisha -->
+      <ellipse cx="340" cy="285" rx="35" ry="40" fill="${getDominantColor('Odisha')}" opacity="0.8" onclick="showStateInfo('Odisha')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="340" y="288" text-anchor="middle" fill="white" font-size="7.5" font-family="JetBrains Mono" pointer-events="none">Odisha</text>
+      
+      <!-- Gujarat -->
+      <ellipse cx="105" cy="255" rx="60" ry="45" fill="${getDominantColor('Gujarat')}" opacity="0.8" onclick="showStateInfo('Gujarat')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="105" y="258" text-anchor="middle" fill="white" font-size="8.5" font-family="JetBrains Mono" font-weight="600" pointer-events="none">Gujarat</text>
+      
+      <!-- Madhya Pradesh (large) -->
+      <ellipse cx="220" cy="250" rx="85" ry="50" fill="${getDominantColor('Madhya Pradesh')}" opacity="0.8" onclick="showStateInfo('Madhya Pradesh')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="220" y="253" text-anchor="middle" fill="white" font-size="8" font-family="JetBrains Mono" font-weight="600" pointer-events="none">Madhya Pradesh</text>
+      
+      <!-- Chhattisgarh -->
+      <ellipse cx="280" cy="300" rx="38" ry="45" fill="${getDominantColor('Chhattisgarh')}" opacity="0.8" onclick="showStateInfo('Chhattisgarh')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="280" y="303" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">CG</text>
+      
+      <!-- Maharashtra (large) -->
+      <ellipse cx="185" cy="340" rx="80" ry="50" fill="${getDominantColor('Maharashtra')}" opacity="0.8" onclick="showStateInfo('Maharashtra')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="185" y="343" text-anchor="middle" fill="white" font-size="9" font-family="JetBrains Mono" font-weight="600" pointer-events="none">Maharashtra</text>
+      
+      <!-- Telangana -->
+      <ellipse cx="255" cy="365" rx="38" ry="32" fill="${getDominantColor('Telangana')}" opacity="0.8" onclick="showStateInfo('Telangana')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="255" y="368" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">TG</text>
+      
+      <!-- Andhra Pradesh -->
+      <ellipse cx="270" cy="430" rx="42" ry="45" fill="${getDominantColor('Andhra Pradesh')}" opacity="0.8" onclick="showStateInfo('Andhra Pradesh')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="270" y="433" text-anchor="middle" fill="white" font-size="7.5" font-family="JetBrains Mono" pointer-events="none">Andhra Pradesh</text>
+      
+      <!-- Karnataka -->
+      <ellipse cx="190" cy="415" rx="55" ry="48" fill="${getDominantColor('Karnataka')}" opacity="0.8" onclick="showStateInfo('Karnataka')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="190" y="418" text-anchor="middle" fill="white" font-size="8" font-family="JetBrains Mono" pointer-events="none">Karnataka</text>
+      
+      <!-- Tamil Nadu -->
+      <ellipse cx="215" cy="490" rx="50" ry="50" fill="${getDominantColor('Tamil Nadu')}" opacity="0.8" onclick="showStateInfo('Tamil Nadu')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="215" y="493" text-anchor="middle" fill="white" font-size="8" font-family="JetBrains Mono" pointer-events="none">Tamil Nadu</text>
+      
+      <!-- Kerala -->
+      <ellipse cx="155" cy="490" rx="28" ry="50" fill="${getDominantColor('Kerala')}" opacity="0.8" onclick="showStateInfo('Kerala')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="155" y="493" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">KL</text>
+      
+      <!-- Goa -->
+      <circle cx="148" cy="370" r="10" fill="${getDominantColor('Goa')}" opacity="0.9" onclick="showStateInfo('Goa')" style="cursor:pointer" stroke="rgba(212,175,55,0.5)" stroke-width="1"/>
+      <text x="148" y="373" text-anchor="middle" fill="white" font-size="6" font-family="JetBrains Mono" pointer-events="none">Goa</text>
+      
+      <!-- Assam (NE) -->
+      <ellipse cx="430" cy="175" rx="38" ry="25" fill="${getDominantColor('Assam')}" opacity="0.8" onclick="showStateInfo('Assam')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="430" y="178" text-anchor="middle" fill="white" font-size="7" font-family="JetBrains Mono" pointer-events="none">Assam</text>
+      
+      <!-- NE States -->
+      <ellipse cx="455" cy="140" rx="30" ry="18" fill="#5C6BC0" opacity="0.8" onclick="showStateInfo('Arunachal Pradesh')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="455" y="143" text-anchor="middle" fill="white" font-size="6" font-family="JetBrains Mono" pointer-events="none">AR</text>
+      
+      <ellipse cx="460" cy="200" rx="18" ry="12" fill="#26A69A" opacity="0.8" onclick="showStateInfo('Manipur')" style="cursor:pointer" stroke="rgba(212,175,55,0.3)" stroke-width="0.5"/>
+      <text x="460" y="203" text-anchor="middle" fill="white" font-size="6" font-family="JetBrains Mono" pointer-events="none">MN</text>
+      
+      <!-- Title -->
+      <text x="250" y="560" text-anchor="middle" fill="rgba(212,175,55,0.6)" font-size="9" font-family="JetBrains Mono">INDIA — 18TH LOK SABHA · CLICK A STATE</text>
+    </svg>
+  `;
+}
+
+function getDominantColor(state) {
+  const data = STATE_DATA[state];
+  if (!data) return '#455A64';
+  const entries = Object.entries(data).filter(([k]) => k !== 'seats');
+  if (!entries.length) return '#455A64';
+  const max = entries.reduce((a, b) => b[1] > a[1] ? b : a);
+  const partyMap = { bjp: 'BJP', inc: 'INC', sp: 'SP', tmc: 'TMC', dmk: 'DMK', tdp: 'TDP', jdu: 'JD(U)', 
+                     cpim: 'CPI(M)', aap: 'AAP', rjd: 'RJD', nc: 'Others', npp: 'Others', sdf: 'Others', 
+                     zpm: 'Others', jmm: 'Others', jds: 'Others', ysrcp: 'YSRCP', ncp: 'NCP(SP)' };
+  const party = partyMap[max[0]] || 'Others';
+  return getPartyColor(party);
+}
+
+function showStateInfo(stateName) {
+  const panel = document.getElementById('statePanelContent');
+  const data = STATE_DATA[stateName] || {};
+  const stateMPs = allMPs.filter(m => m.state === stateName);
+  
+  document.getElementById('statePanel').querySelector('h2').textContent = stateName;
+  document.getElementById('statePanel').querySelector('.state-seats').textContent = 
+    `${data.seats || '?'} Lok Sabha seats`;
+  
+  const parties = Object.entries(data)
+    .filter(([k]) => k !== 'seats' && data[k] > 0)
+    .sort((a,b) => b[1]-a[1]);
+
+  panel.innerHTML = `
+    <div class="state-party-breakdown">
+      ${parties.map(([party, seats]) => {
+        const partyMap = { bjp: 'BJP', inc: 'INC', sp: 'SP', tmc: 'TMC', dmk: 'DMK', tdp: 'TDP', 
+                           jdu: 'JD(U)', cpim: 'CPI(M)', aap: 'AAP', rjd: 'RJD', npp: 'Others',
+                           nc: 'Others', ysrcp: 'YSRCP', jds: 'Others', ncp: 'NCP(SP)', jmm: 'Others' };
+        const p = partyMap[party] || party.toUpperCase();
+        return `<div class="state-party-row">
+          <div class="state-party-name">
+            <span class="party-dot" style="background:${getPartyColor(p)}"></span>
+            <span>${p}</span>
+          </div>
+          <strong style="color:var(--gold);font-family:'JetBrains Mono',monospace">${seats}</strong>
+        </div>`;
+      }).join('')}
+    </div>
+    ${stateMPs.length > 0 ? `
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.1em">Notable MPs in Database</div>
+      <div class="state-mp-list">
+        ${stateMPs.map(mp => `
+          <div class="state-mp-item" onclick="openModal(${allMPs.indexOf(mp)})">
+            <div class="smp-name" style="display:flex;align-items:center;gap:6px">
+              <span class="party-dot" style="background:${getPartyColor(mp.party)}"></span>
+              ${mp.name}
+            </div>
+            <div class="smp-constituency">${mp.constituency} · ${mp.party}</div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '<div style="font-size:0.78rem;color:var(--muted)">No MPs in our database for this state.</div>'}
+  `;
+}
+
+// ===== INIT =====
+renderPartyBar();
+renderPartyFilters();
+renderStateFilters();
+renderMPGrid();
+</script>
+</body>
+</html>
